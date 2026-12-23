@@ -1,9 +1,5 @@
 import { getBrowser } from "@/lib/browser"
 
-export const runtime = "nodejs"
-export const dynamic = "force-dynamic"
-export const maxDuration = 60
-
 async function fetchDynamicHTML({ url, waitUntilSelector }) {
   let browser
   try {
@@ -14,8 +10,20 @@ async function fetchDynamicHTML({ url, waitUntilSelector }) {
     const page = await context.newPage()
 
     // block asset loading to speed up scraping
-    await page.route("**/*.{png,jpg,jpeg,gif,webp,svg,css,woff,woff2}", (route) => {
-      route.abort()
+    await page.route("**/*", (route) => {
+        const type = route.request().resourceType();
+        const url = route.request().url();
+
+        if (
+          ["image", "stylesheet", "font", "media"].includes(type) ||
+          url.includes("google-analytics") ||
+          url.includes("googletagmanager") ||
+          url.includes("doubleclick")
+        ) {
+          return route.abort()
+        }
+
+        return route.continue()
     })
 
     await page.goto(url, { waitUntil: "domcontentloaded", timeout: 10000 })
