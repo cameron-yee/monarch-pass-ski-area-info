@@ -18,9 +18,7 @@ async function fetchDynamicHTML({ url, waitUntilSelector }) {
       route.abort()
     })
 
-    const resp = await page.goto(url, { waitUntil: "domcontentloaded", timeout: 10000 })
-    console.log("status", resp?.status)
-    console.log("Body text:", await page.evaluate(() => document.body?.innerText?.slice(0, 500)))
+    await page.goto(url, { waitUntil: "domcontentloaded", timeout: 10000 })
     await page.locator(waitUntilSelector).waitFor({
       state: "visible",
       timeout: 10000
