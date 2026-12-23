@@ -11,6 +11,7 @@ import getSunlightInfo from "../data/get-sunlight-info"
 import SkiAreaUI from "@/components/ski-area-ui"
 
 export const dynamic = 'force-dynamic';
+export const maxDuration = 60;
 
 async function getData() {
   const [
