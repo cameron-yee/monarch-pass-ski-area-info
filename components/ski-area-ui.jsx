@@ -7,10 +7,10 @@ import SkiAreaCard from '@/components/ski-area-card'
 import SkiAreaCardSubTitle from '@/components/ski-area-card-sub-title'
 import SkiAreaFilter from '@/components/ski-area-filter'
 import ValuePair from '@/components/value-pair'
+import DynamicSkiAreaCard from './dynamic-ski-area-card'
 
 export default function SkiAreaUI({ data }) {
   const {
-    aBasin,
     copper,
     loveland,
     monarch,
@@ -27,7 +27,13 @@ export default function SkiAreaUI({ data }) {
     .map((key) => data[key].name)
 
   allAreaFilterKeys.push("Ski Cooper")
-  const filterData = { ...data, skiCooper: { name: 'Ski Cooper' }}
+  allAreaFilterKeys.push("Arapahoe Basin")
+  const filterData = {
+    ...data,
+    arapahoeBasin: { name: "Arapahoe Basin" },
+    skiCooper: { name: "Ski Cooper" }
+  }
+
   const [areaFilter, setAreaFilter] = React.useState(allAreaFilterKeys)
   const [openFilter, setOpenFilter] = React.useState(false)
 
@@ -52,10 +58,11 @@ export default function SkiAreaUI({ data }) {
       <h1 className={titleClassnames}>Monarch Pass Ski Area Info</h1>
       <SkiAreaFilter data={filterData} onFilter={setAreaFilter} />
       <OpenFilter setOpenFilter={setOpenFilter} openFilter={openFilter} />
-      <SkiAreaCard
-        data={aBasin.data}
+      <DynamicSkiAreaCard
+        url={"https://www.arapahoebasin.com/snow-report"}
+        waitUntilSelector={"#weather-and-conditions"}
         filter={areaFilter}
-        name={aBasin.name}
+        name={"Arapahoe Basin"}
         filterValues={[filterNotClosed]}
       />
       <SkiAreaCard

@@ -1,11 +1,6 @@
-import fetchDynamicHTML from '../data/fetch-dynamic-html'
 import * as cheerio from 'cheerio'
 
-export default async function getABasinInfo() {
-  const html = await fetchDynamicHTML({
-    url: 'https://www.arapahoebasin.com/snow-report',
-    waitUntilSelector: '#weather-and-conditions'
-  })
+export default async function getABasinInfo({ html }) {
   const $ = cheerio.load(html)
   let infoObject = {}
 

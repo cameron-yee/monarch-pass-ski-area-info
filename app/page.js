@@ -1,6 +1,5 @@
 import React from "react"
 
-import getABasinInfo from "../data/get-a-basin-info"
 import getCopperInfo from "../data/get-copper-info"
 import getLovelandInfo from "../data/get-loveland-info"
 import getMonarchInfo from "../data/get-monarch-info"
@@ -15,7 +14,6 @@ export const maxDuration = 60;
 
 async function getData() {
   const [
-    aBasinInfo,
     copperInfo,
     lovelandInfo,
     monarchInfo,
@@ -23,7 +21,6 @@ async function getData() {
     purgatoryInfo,
     sunlightInfo
   ] = await Promise.all([
-    getABasinInfo(),
     getCopperInfo(),
     getLovelandInfo(),
     getMonarchInfo(),
@@ -33,10 +30,6 @@ async function getData() {
   ])
 
   const info = {
-    aBasin: {
-      data: aBasinInfo,
-      name: "Arapahoe Basin"
-    },
     copper: {
       data: copperInfo,
       name: "Copper Mountain"
