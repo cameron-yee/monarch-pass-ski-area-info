@@ -53,6 +53,9 @@ export default function SkiAreaUI({ data }) {
   const month = String(today.getMonth() + 1).padStart(2, '0')
   const year = today.getFullYear()
 
+  const [skiCooperSnowInfo, setSkiCooperSnowInfo] = React.useState(`https://www.skicooper.com/wp-content/uploads/${year}/${month}/SNOW_CONDITIONS_${year}-${month}-${day}.jpg`)
+  const [skiCooperRunInfo, setSkiCooperRunInfo] = React.useState(`https://www.skicooper.com/wp-content/uploads/${year}/${month}/REPORT_${year}-${month}-${day}.jpg`)
+
   return (
     <div className={wrapperClassnames}>
       <h1 className={titleClassnames}>Monarch Pass Ski Area Info</h1>
@@ -163,12 +166,14 @@ export default function SkiAreaUI({ data }) {
       >
         <SkiAreaCardSubTitle title={'Snow Info'} />
         <img
-          src={`https://www.skicooper.com/wp-content/uploads/${year}/${month}/SNOW_CONDITIONS_${year}-${month}-${day}.jpg`}
+          src={skiCooperSnowInfo}
+          onError={() => setSkiCooperSnowInfo(`https://www.skicooper.com/wp-content/uploads/${year}/${month}/SNOW_CONDITIONS_${year}-${month}-${day}-1.jpg`)}
           alt="Ski Cooper snow info"
         />
         <SkiAreaCardSubTitle title={'Lift Info'} />
         <img
-          src={`https://www.skicooper.com/wp-content/uploads/${year}/${month}/REPORT_${year}-${month}-${day}.jpg`}
+          src={skiCooperRunInfo}
+          onError={() => setSkiCooperRunInfo(`https://www.skicooper.com/wp-content/uploads/${year}/${month}/REPORT_${year}-${month}-${day}-1.jpg`)}
           alt="Ski Cooper run and lift info"
         />
       </SkiAreaCard>
