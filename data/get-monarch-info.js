@@ -1,8 +1,6 @@
-import fetchHTML from '../data/fetch-html'
 import * as cheerio from 'cheerio'
 
-export default async function getMonarchInfo() {
-  const html = await fetchHTML('https://skimonarch.com/conditions/')
+export default async function getMonarchInfo({ html }) {
   const $ = cheerio.load(html)
   let infoObject = {}
 

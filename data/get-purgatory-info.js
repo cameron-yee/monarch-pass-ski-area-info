@@ -1,8 +1,6 @@
-import fetchHTML from "../data/fetch-html"
 import * as cheerio from "cheerio"
 
-export default async function getPurgatoryInfo() {
-  const html = await fetchHTML("https://www.purgatory.ski/mountain/weather-conditions-webcams/snow-weather/")
+export default async function getPurgatoryInfo({ html }) {
   const $ = cheerio.load(html)
   let infoObject = {
     liftInfo: {},

@@ -7,7 +7,7 @@ export default function InfoBlock({ infoBlock = {}, filterValues }) {
 
   return (
     <div className={infoBlockClassnames}>
-      {Object.keys(infoBlock).map((label) => {
+      {Object.keys(infoBlock || {}).map((label) => {
          return (
            <ValuePair
              label={label}

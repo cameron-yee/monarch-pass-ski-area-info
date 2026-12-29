@@ -1,8 +1,6 @@
-import fetchHTML from '../data/fetch-html'
 import * as cheerio from 'cheerio'
 
-export default async function getLovelandInfo() {
-  const html = await fetchHTML('https://skiloveland.com/trail-lift-report/')
+export default async function getLovelandInfo({ html }) {
   const $ = cheerio.load(html)
   let infoObject = {
     liftInfo: {},
