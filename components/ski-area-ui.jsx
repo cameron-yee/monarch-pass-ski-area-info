@@ -9,32 +9,33 @@ import SkiAreaFilter from '@/components/ski-area-filter'
 import ValuePair from '@/components/value-pair'
 import DynamicSkiAreaCard from './dynamic-ski-area-card'
 
-export default function SkiAreaUI({ data }) {
-  const {
-    copper,
-    loveland,
-    monarch,
-    powderhorn,
-    purgatory,
-    sunlight
-  } = data
+import getABasinInfo from '@/data/get-a-basin-info'
+import getCopperInfo from '@/data/get-copper-info'
+import getLovelandInfo from '@/data/get-loveland-info'
+import getMonarchInfo from '@/data/get-monarch-info'
+import getPowderhornInfo from '@/data/get-powderhorn-info'
+import getPurgatoryInfo from '@/data/get-purgatory-info'
+import getSunlightInfo from '@/data/get-sunlight-info'
 
+const FILTER_DATA = {
+  arapahoeBasin: { name: "Arapahoe Basin" },
+  loveland: { name: "Loveland" },
+  monarch: { name: "Monarch" },
+  powderhorn: { name: "Powderhorn" },
+  purgatory: { name: "Purgatory" },
+  sunlight: { name: "Sunlight" },
+  copper: { name: "Copper Mountain" },
+  skiCooper: { name: "Ski Cooper" },
+}
+
+const ALL_AREA_FILTER_KEYS = Object.values(FILTER_DATA).map(({ name }) => name)
+
+export default function SkiAreaUI() {
   const wrapperClassnames = classnames({ "p-3 bg-gray-800 min-h-screen": true })
   const titleClassnames = classnames({ "text-4xl mb-5 text-zinc-200": true })
   const infoBlockClassnames = classnames({ "py-3 tracking-wider": true })
 
-  const allAreaFilterKeys = Object.keys(data)
-    .map((key) => data[key].name)
-
-  allAreaFilterKeys.push("Ski Cooper")
-  allAreaFilterKeys.push("Arapahoe Basin")
-  const filterData = {
-    ...data,
-    arapahoeBasin: { name: "Arapahoe Basin" },
-    skiCooper: { name: "Ski Cooper" }
-  }
-
-  const [areaFilter, setAreaFilter] = React.useState(allAreaFilterKeys)
+  const [areaFilter, setAreaFilter] = React.useState(ALL_AREA_FILTER_KEYS)
   const [openFilter, setOpenFilter] = React.useState(false)
 
   const filterNotClosed = React.useCallback((value) => {
@@ -59,107 +60,115 @@ export default function SkiAreaUI({ data }) {
   return (
     <div className={wrapperClassnames}>
       <h1 className={titleClassnames}>Monarch Pass Ski Area Info</h1>
-      <SkiAreaFilter data={filterData} onFilter={setAreaFilter} />
+      <SkiAreaFilter data={FILTER_DATA} onFilter={setAreaFilter} />
       <OpenFilter setOpenFilter={setOpenFilter} openFilter={openFilter} />
       <DynamicSkiAreaCard
+        apiEndpoint="/api/dynamic"
         url={"https://www.arapahoebasin.com/snow-report"}
         waitUntilSelector={"#weather-and-conditions"}
+        parseInfo={getABasinInfo}
         filter={areaFilter}
         name={"Arapahoe Basin"}
         filterValues={[filterNotClosed]}
       />
-      <SkiAreaCard
-        data={loveland.data}
+      <DynamicSkiAreaCard
+        apiEndpoint="/api/html"
+        url={"https://skiloveland.com/trail-lift-report/"}
+        parseInfo={getLovelandInfo}
         filter={areaFilter}
-        name={loveland.name}
+        name={"Loveland"}
         filterValues={[filterNotClosed]}
       />
-      <SkiAreaCard
-        data={monarch.data}
+      <DynamicSkiAreaCard
+        apiEndpoint="/api/html"
+        url={"https://skimonarch.com/conditions/"}
+        parseInfo={getMonarchInfo}
         filter={areaFilter}
-        name={monarch.name}
+        name={"Monarch"}
         filterValues={[filterNotClosed]}
       />
-      <SkiAreaCard
-        data={powderhorn.data}
+      <DynamicSkiAreaCard
+        apiEndpoint="/api/html"
+        url={"https://www.purgatory.ski/mountain/weather-conditions-webcams/snow-weather/"}
+        parseInfo={getPurgatoryInfo}
         filter={areaFilter}
-        name={powderhorn.name}
+        name={"Purgatory"}
         filterValues={[filterNotClosed]}
       />
-      <SkiAreaCard
-        data={purgatory.data}
+      <DynamicSkiAreaCard
+        apiEndpoint="/api/html"
+        url={"https://sunlightmtn.com/explore/mountain-status/"}
+        parseInfo={getSunlightInfo}
         filter={areaFilter}
-        name={purgatory.name}
+        name={"Sunlight"}
         filterValues={[filterNotClosed]}
       />
-      <SkiAreaCard
-        data={sunlight.data}
+      <DynamicSkiAreaCard
+        fetchData={getCopperInfo}
         filter={areaFilter}
-        name={sunlight.name}
-        filterValues={[filterNotClosed]}
-      />
-      <SkiAreaCard
-        data={copper.data}
-        filter={areaFilter}
-        name={copper.name}
+        name={"Copper Mountain"}
       >
-        <SkiAreaCardSubTitle title={'Snow Info'} />
-        <div className={infoBlockClassnames}>
-           {Object.entries(copper.data?.snowReports?.[0]?.computed || {}).map(([key, value]) => {
-             return (
-               <ValuePair key={key} label={key.split('_').map((word) => word[0].toUpperCase() + word.slice(1)).join(' ')} value={value} />
-             )
-          })}
-        </div>
-        <SkiAreaCardSubTitle title={'Lift Info'} />
-        <div className={infoBlockClassnames}>
-           <div className="pb-3 mb-3 border-b border-gray-900">
-             <ValuePair
-               label={'Lifts Open'}
-               value={`${copper.data?.liftReports?.reduce((acc, liftReport) => (acc + (liftReport.status === 'open' ? 1 : 0)), 0)} out of ${copper.data?.liftReports?.length}`}
-             />
-           </div>
-           {(copper.data?.liftReports || []).map((liftReport) => {
-             const { name, hours, status } = liftReport
+        {(copperData) => (
+          <>
+            <SkiAreaCardSubTitle title={'Snow Info'} />
+            <div className={infoBlockClassnames}>
+              {Object.entries(copperData?.snowReports?.[0]?.computed || {}).map(([key, value]) => {
+                return (
+                  <ValuePair key={key} label={key.split('_').map((word) => word[0].toUpperCase() + word.slice(1)).join(' ')} value={value} />
+                )
+              })}
+            </div>
+            <SkiAreaCardSubTitle title={'Lift Info'} />
+            <div className={infoBlockClassnames}>
+              <div className="pb-3 mb-3 border-b border-gray-900">
+                <ValuePair
+                  label={'Lifts Open'}
+                  value={`${copperData?.liftReports?.reduce((acc, liftReport) => (acc + (liftReport.status === 'open' ? 1 : 0)), 0) ?? 0} out of ${copperData?.liftReports?.length ?? 0}`}
+                />
+              </div>
+              {(copperData?.liftReports || []).map((liftReport) => {
+                const { name, hours, status } = liftReport
 
-             return (
-               <ValuePair
-                 filterValues={[filterNotClosed]}
-                 key={name}
-                 label={name}
-                 value={status}
-                 subValues={status === 'open' ? [hours] : null}
-               />
-             )
-          })}
-        </div>
-        <SkiAreaCardSubTitle title={'Trail Info'} />
-        <div className={infoBlockClassnames}>
-           <div className="pb-3 mb-3 border-b border-gray-900">
-             <ValuePair
-               label={'Trails Open'}
-               value={`${copper.data?.trailReports?.reduce((acc, trailReport) => (acc + (trailReport.status === 'open' ? 1 : 0)), 0)} out of ${copper.data?.trailReports?.length}`}
-             />
-           </div>
-           {(copper.data?.trailReports || []).map((trailReport) => {
-             const { name, status, difficulty, season, sector } = trailReport
+                return (
+                  <ValuePair
+                    filterValues={[filterNotClosed]}
+                    key={name}
+                    label={name}
+                    value={status}
+                    subValues={status === 'open' ? [hours] : null}
+                  />
+                )
+              })}
+            </div>
+            <SkiAreaCardSubTitle title={'Trail Info'} />
+            <div className={infoBlockClassnames}>
+              <div className="pb-3 mb-3 border-b border-gray-900">
+                <ValuePair
+                  label={'Trails Open'}
+                  value={`${copperData?.trailReports?.reduce((acc, trailReport) => (acc + (trailReport.status === 'open' ? 1 : 0)), 0) ?? 0} out of ${copperData?.trailReports?.length ?? 0}`}
+                />
+              </div>
+              {(copperData?.trailReports || []).map((trailReport) => {
+                const { name, status, difficulty, season, sector } = trailReport
 
-             if (season !== 'winter') {
-               return null
-             }
+                if (season !== 'winter') {
+                  return null
+                }
 
-             return (
-               <ValuePair
-                 key={`${name}-${sector.name}`}
-                 filterValues={[filterNotClosed]}
-                 label={name}
-                 value={status}
-                 subValues={[difficulty.split('_').map((word) => word[0].toUpperCase() + word.slice(1)).join(' '), sector.name]}
-               />
-             )
-          })}
-        </div>
-      </SkiAreaCard>
+                return (
+                  <ValuePair
+                    key={`${name}-${sector.name}`}
+                    filterValues={[filterNotClosed]}
+                    label={name}
+                    value={status}
+                    subValues={[difficulty.split('_').map((word) => word[0].toUpperCase() + word.slice(1)).join(' '), sector.name]}
+                  />
+                )
+              })}
+            </div>
+          </>
+        )}
+      </DynamicSkiAreaCard>
       <SkiAreaCard
         filter={areaFilter}
         name={'Ski Cooper'}
@@ -177,6 +186,14 @@ export default function SkiAreaUI({ data }) {
           alt="Ski Cooper run and lift info"
         />
       </SkiAreaCard>
+      <DynamicSkiAreaCard
+        apiEndpoint="/api/html"
+        url={"https://www.powderhorn.com/explore/conditions/weather-report.html"}
+        parseInfo={getPowderhornInfo}
+        filter={areaFilter}
+        name={"Powderhorn"}
+        filterValues={[filterNotClosed]}
+      />
     </div>
   )
 }

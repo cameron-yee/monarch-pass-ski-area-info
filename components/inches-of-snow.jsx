@@ -1,10 +1,17 @@
-function findSnowAmount(snowInfo) {
+"use client"
+
+import { useSkiAreaData } from "./ski-area-data-provider"
+
+function findSnowAmount(snowInfo = {}) {
   return Object.values(snowInfo).find((value) => {
     return (
-      !value.includes(":") ||
-      value.includes('”') ||
-      value.includes('"') ||
-      value.includes("in")
+      typeof value === "string" &&
+      (
+        !value.includes(":") ||
+        value.includes('”') ||
+        value.includes('"') ||
+        value.includes("in")
+      )
     )
   })
 }
@@ -22,9 +29,12 @@ function parseInchesOfSnow(snowAmount) {
 }
 
 export default function InchesOfSnow({ name, snowInfo, areaData }) {
-  let snowAmount = areaData?.data?.snowReports?.[0]?.amount
+  const { skiAreaData } = useSkiAreaData()
+  const resolvedData = skiAreaData[name] ?? areaData?.data
+
+  let snowAmount = resolvedData?.snowReports?.[0]?.amount
   if (name !== "Copper Mountain") {
-    snowAmount = findSnowAmount(snowInfo)
+    snowAmount = findSnowAmount(resolvedData?.snowInfo ?? snowInfo ?? {})
   }
   const inchesOfSnow = parseInchesOfSnow(snowAmount)
   if (inchesOfSnow === null) {

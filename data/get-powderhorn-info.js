@@ -1,8 +1,6 @@
-import fetchHTML from './fetch-html'
 import * as cheerio from 'cheerio'
 
-export default async function getPowderhornInfo() {
-  const html = await fetchHTML('https://www.powderhorn.com/explore/conditions/weather-report.html')
+export default async function getPowderhornInfo({ html }) {
   const $ = cheerio.load(html)
   let infoObject = {
     liftInfo: {},

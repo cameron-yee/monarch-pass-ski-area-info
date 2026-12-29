@@ -43,7 +43,7 @@ export default function SkiAreaCard({
             <span className={textClassNames}>Loading...</span>
           </div>
         )}
-        {!isLoading && !children && (
+        {!isLoading && !error && !children && (
           <div className={expandableClassNames}>
             <SkiAreaCardSubTitle title={'Snow Info'} />
             <InfoBlock infoBlock={snowInfo} filterValues={filterValues} />
@@ -51,10 +51,10 @@ export default function SkiAreaCard({
             <InfoBlock infoBlock={liftInfo} filterValues={filterValues} />
           </div>
         )}
-        {!isLoading && children && (
+        {!isLoading && !error && children && (
           <div className={expandableClassNames}>
             {children}
-            </div>
+          </div>
         )}
         {error && (
           <div className={expandableClassNames}>

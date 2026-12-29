@@ -1,47 +1,40 @@
-async function fetchCopperAPI(url) {
-  try {
-    const resp = await fetch(url, {
-      cache: 'no-store'
-    })
+async function fetchCopperAPI(url, signal) {
+  const params = new URLSearchParams({ url })
+  const resp = await fetch(`/api/html?${params.toString()}`, { signal })
 
-    if (resp.status !== 200) {
-      throw new Error(`Copper Info: ${resp.status} ${resp.statusText}`)
-    }
-
-    const json = await resp.json()
-    return json
-  } catch (err) {
-    console.error(err)
-    return null
+  if (!resp.ok) {
+    throw new Error(`Copper Info: HTTP ${resp.status}`)
   }
+
+  const { html } = await resp.json()
+  return JSON.parse(html)
 }
 
-async function getCopperLiftReports() {
+async function getCopperLiftReports(signal) {
   const url = 'https://api.coppercolorado.com/api/v1/dor/drupal/lifts'
-  return fetchCopperAPI(url)
+  return fetchCopperAPI(url, signal)
 }
 
-async function getCopperSnowReports() {
+async function getCopperSnowReports(signal) {
   const url = 'https://api.coppercolorado.com/api/v1/dor/drupal/snow-reports?sort=date&direction=desc'
-  return fetchCopperAPI(url)
+  return fetchCopperAPI(url, signal)
 }
 
-async function getCopperTrailReports() {
+async function getCopperTrailReports(signal) {
   const url = 'https://api.coppercolorado.com/api/v1/dor/drupal/trails'
-  return fetchCopperAPI(url)
+  return fetchCopperAPI(url, signal)
 }
 
-export default async function getCopperInfo() {
-  try {
-    const [liftReports, snowReports, trailReports] = await Promise.all([getCopperLiftReports(), getCopperSnowReports(), getCopperTrailReports()])
+export default async function getCopperInfo({ signal } = {}) {
+  const [liftReports, snowReports, trailReports] = await Promise.all([
+    getCopperLiftReports(signal),
+    getCopperSnowReports(signal),
+    getCopperTrailReports(signal)
+  ])
 
-    return {
-      liftReports,
-      snowReports,
-      trailReports
-    }
-  } catch (err) {
-    console.error(err)
-    return null
+  return {
+    liftReports,
+    snowReports,
+    trailReports
   }
 }
