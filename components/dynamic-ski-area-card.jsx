@@ -19,10 +19,8 @@ export default function DynamicSkiAreaCard({
     async function loadData() {
       try {
         const params = new URLSearchParams({ url, waitUntilSelector })
-        const EIGHT_HOURS = 8 * 60 * 60; // 28800 seconds
         const res = await fetch(`/api/dynamic?${params.toString()}`, {
-          signal: controller.signal,
-          next: { revalidate: EIGHT_HOURS },
+          signal: controller.signal
         })
 
         if (!res.ok) throw new Error(`HTTP ${res.status}`)

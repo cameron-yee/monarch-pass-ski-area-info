@@ -38,7 +38,13 @@ async function fetchDynamicHTML({ url, waitUntilSelector }) {
     console.error(err)
     return ""
   } finally {
-    browser && browser.close()
+    if (browser) {
+      try {
+        await browser.close()
+      } catch (err) {
+        console.error(err.message)
+      }
+    }
   }
 }
 

@@ -22,7 +22,7 @@ export default function SkiAreaCard({
   }
 
   if (data === null) {
-    data = { infoBlock: {}, snowInfo: {} }
+    data = { liftInfo: {}, snowInfo: {} }
   }
 
   const areaWrapperClassnames = classnames({ "bg-gray-600 p-3 mb-5 rounded shadow-lg": true })

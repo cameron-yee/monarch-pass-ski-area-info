@@ -2,7 +2,7 @@ import classnames from 'classnames'
 
 import ValuePair from './value-pair'
 
-export default function InfoBlock({ infoBlock, filterValues }) {
+export default function InfoBlock({ infoBlock = {}, filterValues }) {
   const infoBlockClassnames = classnames({ "py-3 tracking-wider": true })
 
   return (
