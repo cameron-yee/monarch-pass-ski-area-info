@@ -1,15 +1,16 @@
 import * as cheerio from "cheerio"
+import { ParseHtmlOptions, StandardSkiAreaInfo } from "@/types/ski-area"
 
-export default async function getPurgatoryInfo({ html }) {
+export default async function getPurgatoryInfo({ html }: ParseHtmlOptions): Promise<StandardSkiAreaInfo> {
   const $ = cheerio.load(html)
-  let infoObject = {
+  const infoObject: StandardSkiAreaInfo = {
     liftInfo: {},
-    snowInfo: {}
+    snowInfo: {},
   }
 
   /**
-    * Terrain and Lift Status elements
-    */
+   * Terrain and Lift Status elements
+   */
   const terrainAndLiftStatus = $(".m-weather-header-charts")
   const terrainAndLiftStatusValueElements = terrainAndLiftStatus.find("tspan.donut-percent")
   const terrainAndLiftStatusValueTotalElements = terrainAndLiftStatus.find("tspan.donut-data")
@@ -29,8 +30,8 @@ export default async function getPurgatoryInfo({ html }) {
   })
 
   /**
-    * Snow Stats
-    */
+   * Snow Stats
+   */
   const snowStats = $(".m-snow-totals-top")
   const snowLabels = $(".m-snow-totals-label")
 

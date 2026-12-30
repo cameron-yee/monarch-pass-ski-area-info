@@ -1,20 +1,27 @@
-"use client"
-import React from "react"
-import classnames from "classnames"
-import InchesOfSnow from "@/components/inches-of-snow"
+'use client'
 
-export default function SkiAreaFilter({ data, onFilter }) {
+import React from 'react'
+import classnames from 'classnames'
+import InchesOfSnow from '@/components/inches-of-snow'
+import { SkiAreaFilterMap } from '@/types/ski-area'
+
+interface SkiAreaFilterProps {
+  data: SkiAreaFilterMap
+  onFilter: (selected: string[]) => void
+}
+
+export default function SkiAreaFilter({ data, onFilter }: SkiAreaFilterProps) {
   const allAreaFilterKeys = Object.keys(data)
     .map((key) => data[key].name)
 
-  const [selected, setSelected] = React.useState(allAreaFilterKeys)
+  const [selected, setSelected] = React.useState<string[]>(allAreaFilterKeys)
 
-  function updateFilters(updatedValue) {
+  function updateFilters(updatedValue: string[]) {
     setSelected(updatedValue)
     onFilter(updatedValue)
   }
 
-  function toggleFilter(name) {
+  function toggleFilter(name: string) {
     const idx = selected.indexOf(name)
     if (idx === -1) {
       const updatedValue = [...selected, name]
@@ -28,28 +35,27 @@ export default function SkiAreaFilter({ data, onFilter }) {
   }
 
   const baseButtonClassName = classnames({
-    "p-3 shadow-lg rounded-lg text-sm font-semibold h-full outline-none border-2 opacity-90 focus:opacity-100": true
+    'p-3 shadow-lg rounded-lg text-sm font-semibold h-full outline-none border-2 opacity-90 focus:opacity-100': true,
   })
 
   const metaButtonClassNames = classnames({
     [baseButtonClassName]: true,
-    "border-slate-500 focus:border-slate-100 text-zinc-200": true
+    'border-slate-500 focus:border-slate-100 text-zinc-200': true,
   })
 
   return (
     <>
       <div
         className="flex mb-5 overflow-x-auto"
-        name="filter ski areas"
         id="filter-ski-areas"
       >
         {allAreaFilterKeys.map((name, index) => {
           const className = classnames({
             [baseButtonClassName]: true,
-            "border-transparent flex items-center gap-2": true,
-            "ml-2": index !== 0,
-            "bg-orange-300 focus:border-orange-700 text-gray-800": selected.includes(name),
-            "bg-slate-600 focus:border-slate-100 text-zinc-200": !selected.includes(name)
+            'border-transparent flex items-center gap-2': true,
+            'ml-2': index !== 0,
+            'bg-orange-300 focus:border-orange-700 text-gray-800': selected.includes(name),
+            'bg-slate-600 focus:border-slate-100 text-zinc-200': !selected.includes(name),
           })
           const areaData = Object.values(data).find((value) => value.name === name)
           const snowInfo = areaData?.data?.snowInfo || {}

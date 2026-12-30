@@ -1,4 +1,3 @@
-import React from 'react'
 import classnames from 'classnames'
 
 export default function Offline() {
@@ -6,7 +5,7 @@ export default function Offline() {
 
   return (
     <div className={offlineClassnames}>
-      {'Data can\'t be fetched offline.'}
+      {"Data can't be fetched offline."}
     </div>
   )
 }

@@ -1,20 +1,16 @@
 import chromium from "@sparticuz/chromium"
-import { chromium as playwright } from "playwright-core"
+import { Browser, chromium as playwright } from "playwright-core"
 
-export async function getBrowser() {
+export async function getBrowser(): Promise<Browser> {
   const isDev = process.env.NODE_ENV === "development"
 
   if (isDev) {
     return playwright.launch({ headless: true })
   }
 
-  if (typeof chromium.setGraphicsMode === "function") {
-    chromium.setGraphicsMode = false
-  }
-
   return playwright.launch({
     args: chromium.args,
     executablePath: await chromium.executablePath(),
-    headless: true
+    headless: true,
   })
 }

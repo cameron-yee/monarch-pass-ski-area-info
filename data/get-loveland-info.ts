@@ -1,47 +1,54 @@
 import * as cheerio from 'cheerio'
+import { ParseHtmlOptions, StandardSkiAreaInfo } from '@/types/ski-area'
 
-export default async function getLovelandInfo({ html }) {
+export default async function getLovelandInfo({ html }: ParseHtmlOptions): Promise<StandardSkiAreaInfo> {
   const $ = cheerio.load(html)
-  let infoObject = {
+  const infoObject: StandardSkiAreaInfo = {
     liftInfo: {},
-    snowInfo: {}
+    snowInfo: {},
   }
 
   /**
-    * Calculating open runs with icon elements
-    */
+   * Calculating open runs with icon elements
+   */
   const openRuns = $('img[src$="icon_open.png"]').length - 1
   const closedRuns = $('img[src$="icon_closed.png"]').length - 1
   const totalRuns = openRuns + closedRuns
   infoObject.liftInfo['Open Runs'] = `${openRuns} / ${totalRuns}`
 
   /**
-    * Lift Report
-    */
+   * Lift Report
+   */
   const liftInfoElements = $('h2[id^="tablepress-"]')
-  liftInfoElements.each((i, elem) => {
+  liftInfoElements.each((_i, elem) => {
     const [label, value] = $(elem).text().split('-')
-    infoObject.liftInfo[label.trim()] = value.trim()
+    if (label && value) {
+      infoObject.liftInfo[label.trim()] = value.trim()
+    }
   })
 
   /**
-    * Snow Report
-    */
+   * Snow Report
+   */
   const snowTable = $('#tablepress-1')
-  let labels = []
+  const labels: string[] = []
   snowTable
     .find('th')
     .contents()
-    .each((i, content) => {
-      labels.push(content.data)
+    .each((_i, content) => {
+      if ('data' in content && typeof content.data === 'string') {
+        labels.push(content.data)
+      }
     })
 
-  let values = []
+  const values: string[] = []
   snowTable
     .find('td')
     .contents()
-    .each((i, content) => {
-      values.push(content.data)
+    .each((_i, content) => {
+      if ('data' in content && typeof content.data === 'string') {
+        values.push(content.data)
+      }
     })
 
   if (labels.length !== values.length) {
