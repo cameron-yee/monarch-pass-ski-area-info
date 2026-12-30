@@ -1,12 +1,16 @@
 import * as cheerio from 'cheerio'
+import { ParseHtmlOptions, StandardSkiAreaInfo } from '@/types/ski-area'
 
-export default async function getMonarchInfo({ html }) {
+export default async function getMonarchInfo({ html }: ParseHtmlOptions): Promise<StandardSkiAreaInfo> {
   const $ = cheerio.load(html)
-  let infoObject = {}
+  const infoObject: StandardSkiAreaInfo = {
+    liftInfo: {},
+    snowInfo: {},
+  }
 
   /**
-    * Snow Report
-    */
+   * Snow Report
+   */
   const accumulationTable = $('.accumulation__table')
 
   const values = accumulationTable
@@ -14,7 +18,7 @@ export default async function getMonarchInfo({ html }) {
     .find('th')
     .text()
     .split('\n')
-    .map(t => t.trim())
+    .map((t) => t.trim())
     .filter(Boolean)
 
   const labels = accumulationTable
@@ -22,7 +26,7 @@ export default async function getMonarchInfo({ html }) {
     .find('td')
     .text()
     .split('\n')
-    .map(t => t.trim())
+    .map((t) => t.trim())
     .filter(Boolean)
 
   if (values.length !== labels.length) {
@@ -30,14 +34,13 @@ export default async function getMonarchInfo({ html }) {
     return infoObject
   }
 
-  infoObject.snowInfo = {}
   for (let i = 0; i < values.length; i++) {
     infoObject.snowInfo[labels[i]] = values[i]
   }
 
   /**
-    * Lift Report
-    */
+   * Lift Report
+   */
   const liftsTable = $('table.lifts-table')
 
   const lifts = liftsTable
@@ -45,7 +48,7 @@ export default async function getMonarchInfo({ html }) {
     .find('tr')
     .text()
     .split('\n')
-    .map(t => t.trim())
+    .map((t) => t.trim())
     .filter(Boolean)
 
   if (lifts.length % 2 !== 0) {
@@ -53,10 +56,9 @@ export default async function getMonarchInfo({ html }) {
     return infoObject
   }
 
-  infoObject.liftInfo = {}
-  for (let i = 0; i < lifts.length; i+=2) {
+  for (let i = 0; i < lifts.length; i += 2) {
     const label = lifts[i]
-    const value = lifts[i+1]
+    const value = lifts[i + 1]
 
     infoObject.liftInfo[label] = value
   }

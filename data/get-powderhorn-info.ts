@@ -1,21 +1,23 @@
 import * as cheerio from 'cheerio'
+import { ParseHtmlOptions, StandardSkiAreaInfo } from '@/types/ski-area'
 
-export default async function getPowderhornInfo({ html }) {
+export default async function getPowderhornInfo({ html }: ParseHtmlOptions): Promise<StandardSkiAreaInfo> {
   const $ = cheerio.load(html)
-  let infoObject = {
+  const infoObject: StandardSkiAreaInfo = {
     liftInfo: {},
-    snowInfo: {}
+    snowInfo: {},
   }
 
   /**
-    * Lift Report
-    */
+   * Lift Report
+   */
   const liftElements = $('i[class="groomed"]')
-  liftElements.each((i, elem) => {
+  liftElements.each((_i, elem) => {
     const text = $(elem).text().trim()
+    const current = infoObject.liftInfo[text]
 
-    if (infoObject.liftInfo[text]) {
-      infoObject.liftInfo[text] += 1
+    if (typeof current === 'number') {
+      infoObject.liftInfo[text] = current + 1
       return
     }
 
@@ -23,10 +25,10 @@ export default async function getPowderhornInfo({ html }) {
   })
 
   /**
-    * Snow Report
-    */
+   * Snow Report
+   */
   const inElements = $('span:contains("in")')
-  inElements.each((i, elem) => {
+  inElements.each((_i, elem) => {
     const text = $(elem).text().trim()
     if (text !== 'in') {
       return
