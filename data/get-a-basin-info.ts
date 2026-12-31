@@ -35,14 +35,22 @@ export default async function getABasinInfo({ html }: ParseHtmlOptions): Promise
 
   /**
    * Snow Stats
+   *
+   * Reversing order so snow stats come above weather
    */
   $(
-    '#weather-and-conditions div[class*="SnowfallBannerWidget_snowfallBannerForecast"] > div[class*="SnowfallBannerWidget_forecastItem"]'
-  ).each((_i, elem) => {
-    const value = $(elem).find('div').text().trim()
-    const label = $(elem).find('h4').text().trim()
+    'div[class*="Widget_container"] div[class*="WeatherWidget_currentComponent"] div[class*="WeatherCard_list"] p[class*="LabeledItem_component"]'
+  )
+    .toArray()
+    .reverse()
+    .forEach((elem) => {
+    const text = $(elem).text().trim()
+    const pieces = text.split(':')
+    const [label, value] = pieces
 
-    infoObject.snowInfo[label] = value
+    if (label && value) {
+      infoObject.snowInfo[label] = value
+    }
   })
 
   return infoObject

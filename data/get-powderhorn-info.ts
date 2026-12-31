@@ -11,34 +11,27 @@ export default async function getPowderhornInfo({ html }: ParseHtmlOptions): Pro
   /**
    * Lift Report
    */
-  const liftElements = $('i[class="groomed"]')
+  const liftElements = $('.pgri-clist__name')
   liftElements.each((_i, elem) => {
-    const text = $(elem).text().trim()
-    const current = infoObject.liftInfo[text]
+    const liftName = $(elem).text().trim()
+    const status = $(elem).next().text().trim()
 
-    if (typeof current === 'number') {
-      infoObject.liftInfo[text] = current + 1
+    if (liftName && status) {
+      infoObject.liftInfo[liftName] = status
       return
     }
-
-    infoObject.liftInfo[text] = 1
   })
 
   /**
    * Snow Report
    */
-  const inElements = $('span:contains("in")')
+  const inElements = $('.pgri-stats .pgri-stat-n')
   inElements.each((_i, elem) => {
-    const text = $(elem).text().trim()
-    if (text !== 'in') {
-      return
-    }
+    const value = $(elem).text().trim()
+    const label = $(elem).next().text().trim()
 
-    const parentElement = $(elem).parent()
-    const label = $(parentElement).prev().text()
-
-    if (label) {
-      infoObject.snowInfo[label] = parentElement.text()
+    if (label && value) {
+      infoObject.snowInfo[label] = value
     }
   })
 

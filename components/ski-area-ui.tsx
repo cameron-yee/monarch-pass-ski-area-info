@@ -95,7 +95,7 @@ export default function SkiAreaUI() {
       />
       <DynamicSkiAreaCard
         apiEndpoint="/api/html"
-        url="https://www.powderhorn.com/explore/conditions/weather-report.html"
+        url="https://www.powderhorn.com/conditions"
         parseInfo={getPowderhornInfo}
         filter={areaFilter}
         name="Powderhorn"
